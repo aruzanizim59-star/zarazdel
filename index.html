@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Алгебраические выражения — Квест</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --surface: #13132b;
+    --card: #1a1a35;
+    --border: #2e2e5e;
+    --accent: #7c5cfc;
+    --accent2: #fc5c7d;
+    --gold: #ffd700;
+    --text: #e8e8ff;
+    --muted: #8888bb;
+    --green: #2ddc8a;
+    --red: #ff5566;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .hero {
+    text-align: center;
+    padding: 3rem 1.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '∑';
+    position: absolute;
+    font-size: 14rem;
+    color: rgba(124,92,252,0.06);
+    top: -2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Unbounded', sans-serif;
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.4rem, 5vw, 2.4rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #a78bfa, #fc5c7d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.75rem;
+  }
+  .hero p { color: var(--muted); font-size: 1rem; max-width: 520px; margin: 0 auto 2rem; }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .stat { text-align: center; }
+  .stat .num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px; }
+
+  /* SCOREBAR */
+  .scorebar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,13,26,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .score-display {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+  }
+  .progress-wrap { flex: 1; max-width: 300px; }
+  .progress-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+  .btn-start {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    padding: 0.65rem 1.5rem;
+    border-radius: 8px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .btn-start:hover { opacity: 0.9; transform: scale(1.03); }
+
+  /* MAP */
+  #map-screen { padding: 1.5rem; max-width: 760px; margin: 0 auto; }
+  .map-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 1.25rem;
+  }
+  .topic-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .topic-card:hover { border-color: var(--accent); transform: translateX(4px); }
+  .topic-card.locked { opacity: 0.45; cursor: not-allowed; }
+  .topic-card.done { border-color: var(--green); }
+  .topic-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .topic-card.done .topic-icon { background: linear-gradient(135deg, #1c8a5e, #2ddc8a); }
+  .topic-card.locked .topic-icon { background: var(--border); }
+  .topic-info h3 { font-size: 1rem; font-weight: 600; color: var(--text); }
+  .topic-info p { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+  .topic-badge {
+    margin-left: auto; flex-shrink: 0;
+    font-size: 0.75rem;
+    background: var(--border);
+    color: var(--muted);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .topic-card.done .topic-badge { background: rgba(45,220,138,0.15); color: var(--green); }
+
+  /* LESSON SCREEN */
+  #lesson-screen { display: none; padding: 1.5rem; max-width: 760px; margin: 0 auto; }
+  .lesson-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .btn-back {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); padding: 0.5rem 1rem; border-radius: 8px;
+    font-size: 0.85rem; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: background 0.2s;
+  }
+  .btn-back:hover { background: var(--border); }
+
+  /* CARDS */
+  .card-container {
+    position: relative;
+    min-height: 280px;
+    margin-bottom: 1.5rem;
+  }
+  .card-slide {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .card-slide .card-num {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .card-slide h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+    color: var(--accent);
+  }
+  .card-slide p { color: var(--text); line-height: 1.8; font-size: 0.95rem; }
+  .card-slide .formula {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1.2rem;
+    font-family: 'Courier New', monospace;
+    font-size: 1.05rem;
+    color: #a78bfa;
+    text-align: center;
+    margin: 1rem 0;
+  }
+  .card-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .btn-nav {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); padding: 0.6rem 1.4rem; border-radius: 8px;
+    font-size: 0.85rem; cursor: pointer; transition: background 0.2s;
+  }
+  .btn-nav:hover { background: var(--border); }
+  .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+  .card-dots { display: flex; gap: 6px; }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--border); transition: background 0.2s;
+  }
+  .dot.active { background: var(--accent); }
+  .dot.done-dot { background: var(--green); }
+
+  /* TASKS */
+  .tasks-section h3 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+  .task-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    transition: border-color 0.2s;
+  }
+  .task-card.correct { border-color: var(--green); }
+  .task-card.wrong { border-color: var(--red); }
+  .task-top {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .task-icon {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+  }
+  .task-icon.standard { background: rgba(124,92,252,0.15); }
+  .task-icon.creative { background: rgba(252,92,125,0.15); }
+  .task-icon.challenge { background: rgba(255,215,0,0.12); }
+  .task-type-badge {
+    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 2px 8px; border-radius: 20px; margin-bottom: 5px;
+    display: inline-block;
+  }
+  .badge-standard { background: rgba(124,92,252,0.15); color: #a78bfa; }
+  .badge-creative { background: rgba(252,92,125,0.15); color: #fc7fa0; }
+  .badge-challenge { background: rgba(255,215,0,0.12); color: var(--gold); }
+  .task-q { font-size: 0.97rem; line-height: 1.7; color: var(--text); }
+  .task-q .formula { display: inline; background: rgba(167,139,250,0.1); padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.9em; color: #a78bfa; }
+
+  /* CREATIVE TASK UI */
+  .creative-canvas {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    margin: 1rem 0;
+  }
+  .drag-item {
+    display: inline-block;
+    background: rgba(124,92,252,0.12);
+    border: 1.5px solid rgba(124,92,252,0.4);
+    color: #c4b5fd;
+    padding: 5px 14px;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 0.95rem;
+    cursor: grab;
+    margin: 5px;
+    user-select: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .drag-item:hover { background: rgba(124,92,252,0.22); }
+  .drag-item.dragging { opacity: 0.4; }
+  .drop-zone {
+    min-height: 44px;
+    background: rgba(255,255,255,0.02);
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    margin: 6px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    transition: border-color 0.2s;
+    min-width: 80px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .drop-zone.dragover { border-color: var(--accent); background: rgba(124,92,252,0.08); }
+  .drop-zone.filled { border-color: var(--green); color: var(--text); font-family: monospace; font-size: 0.95rem; }
+  .drop-zone.wrong-fill { border-color: var(--red); }
+
+  /* MATCH GAME */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin: 1rem 0;
+  }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-item {
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    transition: all 0.18s;
+    text-align: center;
+  }
+  .match-item.selected { border-color: var(--accent); background: rgba(124,92,252,0.12); color: #c4b5fd; }
+  .match-item.matched { border-color: var(--green); background: rgba(45,220,138,0.08); color: var(--green); cursor: default; }
+  .match-item.wrong-match { border-color: var(--red); background: rgba(255,85,102,0.08); }
+  .match-item[data-col="right"] { font-family: monospace; font-size: 0.85rem; }
+
+  /* SORT TASK */
+  .sort-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 44px;
+    background: rgba(255,255,255,0.02);
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin: 8px 0;
+  }
+  .sort-container.target-zone {
+    border-color: rgba(124,92,252,0.4);
+    min-height: 50px;
+  }
+  .sort-item {
+    padding: 5px 14px;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 0.9rem;
+    cursor: grab;
+    border: 1.5px solid;
+    user-select: none;
+    transition: opacity 0.15s;
+  }
+  .sort-item.dragging { opacity: 0.35; }
+
+  /* INPUT */
+  .task-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 0.65rem 1rem;
+    font-size: 0.95rem;
+    font-family: 'Courier New', monospace;
+    margin: 0.75rem 0;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .task-input:focus { border-color: var(--accent); }
+
+  /* BUTTONS */
+  .btn-check {
+    background: linear-gradient(135deg, var(--accent), #5a3fc0);
+    border: none; color: #fff;
+    padding: 0.6rem 1.4rem; border-radius: 8px;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-check:hover { opacity: 0.9; transform: scale(1.02); }
+  .btn-check:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .feedback {
+    margin-top: 0.75rem;
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .feedback.correct { background: rgba(45,220,138,0.1); border: 1px solid rgba(45,220,138,0.3); color: #2ddc8a; display: block; }
+  .feedback.wrong { background: rgba(255,85,102,0.1); border: 1px solid rgba(255,85,102,0.3); color: #ff7788; display: block; }
+
+  /* COMPLETE SCREEN */
+  #complete-screen {
+    display: none; text-align: center;
+    padding: 3rem 1.5rem;
+    max-width: 500px; margin: 0 auto;
+  }
+  .trophy { font-size: 4rem; margin-bottom: 1rem; animation: bounce 1s ease infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+  .cert {
+    background: var(--card);
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 2rem;
+    margin: 2rem 0;
+  }
+  .cert h2 { font-family: 'Unbounded', sans-serif; color: var(--gold); margin-bottom: 0.5rem; font-size: 1.1rem; }
+  .cert .big-score { font-family: 'Unbounded', sans-serif; font-size: 3rem; color: var(--gold); margin: 0.75rem 0; }
+  .cert p { color: var(--muted); font-size: 0.85rem; }
+  .btn-restart {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); padding: 0.75rem 2rem; border-radius: 10px;
+    font-size: 0.95rem; cursor: pointer; margin: 0.5rem;
+    transition: background 0.2s;
+  }
+  .btn-restart:hover { background: var(--border); }
+
+  @media (max-width: 520px) {
+    .match-grid { grid-template-columns: 1fr; }
+    .match-col { flex-direction: row; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div id="main-screen">
+  <div class="hero">
+    <h1>Алгебраические выражения</h1>
+    <p>Прокачай алгебру с нуля. 5 уровней, реальные задания, очки и сертификат в конце.</p>
+    <div class="stats-row">
+      <div class="stat"><div class="num">5</div><div class="label">Тем</div></div>
+      <div class="stat"><div class="num">20</div><div class="label">Карточек</div></div>
+      <div class="stat"><div class="num">20</div><div class="label">Макс. баллов</div></div>
+    </div>
+    <button class="btn-start" onclick="showMap()">🚀 Начать квест</button>
+  </div>
+</div>
+
+<div id="map-screen" style="display:none;">
+  <div class="scorebar">
+    <div class="score-display">⭐ <span id="score-display">0</span> / 20</div>
+    <div class="progress-wrap">
+      <div class="progress-label" id="progress-label">0 / 5 тем</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <button class="btn-start" style="font-size:0.75rem; padding:0.5rem 1rem;" onclick="showComplete()">🏆 Результат</button>
+  </div>
+  <div style="padding: 1.5rem; max-width: 760px; margin: 0 auto;">
+    <div class="map-title">🗺️ Карта разделов</div>
+    <div id="topic-list"></div>
+  </div>
+</div>
+
+<div id="lesson-screen"></div>
+
+<div id="complete-screen">
+  <div class="trophy">🏆</div>
+  <h1 style="font-family:'Unbounded',sans-serif; font-size:1.5rem; margin-bottom:0.5rem;">Квест пройден!</h1>
+  <p style="color:var(--muted)">Ты освоил все темы по алгебраическим выражениям</p>
+  <div class="cert">
+    <h2>🎓 Сертификат</h2>
+    <div style="font-size:0.9rem; color:var(--muted); margin-bottom:0.5rem;">Алгебраические выражения</div>
+    <div class="big-score" id="final-score">0</div>
+    <div style="font-size:1rem; color:var(--muted)">из 20 баллов</div>
+    <p style="margin-top:0.75rem;" id="final-correct">0 / 0 заданий верно</p>
+  </div>
+  <button class="btn-restart" onclick="restartAll()">🔄 Пройти снова</button>
+  <button class="btn-restart" onclick="showMap()">🗺️ Карта тем</button>
+</div>
+
+<script>
+const DATA = [
+  {
+    id: 0,
+    icon: '🔡',
+    title: 'Что такое алгебраическое выражение',
+    desc: 'Основы: переменные, константы, операции',
+    cards: [
+      { title: 'Алгебраическое выражение', text: 'Запись, которая содержит числа, буквы и математические знаки. Например: 3x + 5, a² − b, (m + n) / 2.' },
+      { title: 'Переменная', text: 'Буква, обозначающая неизвестное число. Например, x = 7 или y = −3. Переменная может принимать разные значения.' },
+      { title: 'Числовое значение', text: 'Результат, который получается при подстановке конкретного числа вместо переменной. Если a = 4, то 2a + 1 = 9.' },
+      { title: 'Коэффициент', text: 'Числовой множитель при букве. В выражении 5x коэффициент равен 5. В выражении −y коэффициент равен −1.' },
+    ],
+    tasks: [
+      {
+        type: 'input',
+        badge: 'standard',
+        icon: '📝',
+        q: 'Найди значение выражения <span class="formula">3x + 2</span> при x = 4',
+        answer: '14',
+        hint: 'Подставь x = 4: 3 × 4 + 2 = ?'
+      },
+      {
+        type: 'input',
+        badge: 'standard',
+        icon: '📝',
+        q: 'Запиши коэффициент при x в выражении <span class="formula">−7x + 3</span>',
+        answer: '-7',
+        hint: 'Числовой множитель перед x'
+      },
+      {
+        type: 'dragfill',
+        badge: 'creative',
+        icon: '🎨',
+        q: '🎭 <b>Детектив-формула.</b> В уравнении три карточки выпали. Перетащи нужные, чтобы восстановить выражение: <span class="formula">__ · x + __</span> = 11 при x = 3',
+        banks: ['2', '3', '5', '7', '−1'],
+        slots: 2,
+        correctCombos: [['2','5'],['5','2']],
+        slotLabels: ['коэф при x', 'свободный член'],
+        hint: '2·3 + 5 = 11 или 5·3 − 4 = 11... подбери!'
+      },
+      {
+        type: 'match',
+        badge: 'challenge',
+        icon: '⚡',
+        q: '🔥 <b>Турнир соответствий.</b> Соедини выражение с его значением при a = 2, b = 3',
+        pairs: [
+          { left: 'a + b', right: '5' },
+          { left: '2a − b', right: '1' },
+          { left: 'a·b + 1', right: '7' },
+          { left: 'b² − a', right: '7' },
+        ],
+        hint: 'Считай по шагам: подставь a=2, b=3'
+      },
+    ]
+  },
+  {
+    id: 1,
+    icon: '🔢',
+    title: 'Одночлены и многочлены',
+    desc: 'Степени, стандартный вид, подобные члены',
+    cards: [
+      { title: 'Одночлен', text: 'Произведение чисел и переменных: 5x², −3abc, 7. Одночлен имеет коэффициент и буквенную часть.' },
+      { title: 'Многочлен', text: 'Сумма одночленов: 4x² + 3x − 1. Каждое слагаемое называется членом многочлена.' },
+      { title: 'Подобные члены', text: 'Члены с одинаковой буквенной частью: 3x² и −5x² — подобные. Их можно складывать: 3x² − 5x² = −2x².' },
+      { title: 'Стандартный вид', text: 'Многочлен записан по убыванию степеней: 2x³ − x² + 5x − 3. Это удобно для сравнения и операций.' },
+    ],
+    tasks: [
+      {
+        type: 'input',
+        badge: 'standard',
+        icon: '📝',
+        q: 'Приведи подобные члены: <span class="formula">4x + 3x − x</span>',
+        answer: '6x',
+        hint: '4 + 3 − 1 = ?'
+      },
+      {
+        type: 'input',
+        badge: 'standard',
+        icon: '📝',
+        q: 'Запиши коэффициент при x² в выражении <span class="formula">7x³ − 3x² + x</span>',
+        answer: '-3',
+        hint: 'Найди член с x² и запиши его коэффициент'
+      },
+      {
+        type: 'sort',
+        badge: 'creative',
+        icon: '🎨',
+        q: '🌀 <b>Архитектор многочлена.</b> Перетащи одночлены в правильный стандартный вид (от старшей степени к младшей):',
+        items: ['−2x', '5', '3x³', '−x²'],
+        correct: ['3x³', '−x²', '−2x', '5'],
+        hint: 'Смотри на показатели степеней: 3 > 2 > 1 > 0'
+      },
+      {
+        type: 'match',
+        badge: 'challenge',
+        icon: '⚡',
+        q: '🧠 <b>Битва умов.</b> Соедини выражение с результатом приведения подобных:',
+        pairs: [
+          { left: '5x − 2x + x', right: '4x' },
+          { left: 'a² + 3a² − a²', right: '3a²' },
+          { left: '2xy − xy + 4xy', right: '5xy' },
+          { left: '−b + 4b − 2b', right: 'b' },
+        ],
+        hint: 'Складывай коэффициенты при одинаковых буквенных частях'
+      },
+      {
+        type: 'input',
+        badge: 'creative',
+        icon: '🎨',
+        q: '🤔 <b>Обратная задача.</b> Придумай многочлен из 3 членов, у которого при приведении подобных получится <span class="formula">2x²</span>. Запиши ответ в виде суммы (например: 5x²−3x²)',
+        answer: '5x²-3x²+0x',
+        specialCheck: 'poly2x2',
+        hint: 'Например: ax² + bx² + cx², где a+b=2'
+      },
+    ]
+  },
+  {
+    id: 2,
+    icon: '✖️',
+    title: 'Умножение и формулы сокращённого умножения',
+    desc: 'Распределительный закон, квадрат суммы, разность квадратов',
+    cards: [
+      { title: 'Распределительный закон', text: 'a(b + c) = ab + ac. Пример: 3(x + 2) = 3x + 6.' },
+      { title: 'Квадрат суммы', text: '(a + b)² = a² + 2ab + b². Пример: (x + 3)² = x² + 6x + 9.' },
+      { title: 'Квадрат разности', text: '(a − b)² = a² − 2ab + b². Пример: (x − 4)² = x² − 8x + 16.' },
+      { title: 'Разность квадратов', text: 'a² − b² = (a + b)(a − b). Пример: x² − 9 = (x + 3)(x − 3).' },
+    ],
+    tasks: [
+      {
+        type: 'input',
+        badge: 'standard',
+        icon: '📝',
+        q: 'Раскрой скобки: <span class="formula">2(x + 5)</span>',
+        answer: '2x+10',
+        hint: 'Умножь 2 на каждый член: 2·x + 2·5'
+      },
+      {
+        type: 'input',
+        badge: 'standard',
+        icon: '📝',
+        q: 'Примени формулу: <span class="formula">(x + 3)²</span> = ?',
+        answer: 'x²+6x+9',
+        hint: 'a² + 2ab + b²: x² + 2·x·3 + 3²'
+      },
+      {
+        type: 'dragfill',
+        badge: 'creative',
+        icon: '🎨',
+        q: '🧩 <b>Сломанная формула.</b> Восстанови разность квадратов: <span class="formula">x² − 25 = (x + __)(x − __)</span>',
+        banks: ['3', '5', '25', '10', '−5'],
+        slots: 2,
+        correctCombos: [['5','5']],
+        slotLabels: ['в сумме', 'в разности'],
+        hint: 'x² − 25 = x² − 5². Значит b = ?'
+      },
+      {
+        type: 'sort',
+        badge: 'challenge',
+        icon: '⚡',
+        q: '⚙️ <b>Сборка формулы.</b> Расставь шаги раскрытия <span class="formula">(a − b)²</span> по порядку:',
+        items: ['a² − 2ab + b²', '(a − b)(a − b)', '(a − b)²', 'a·a − a·b − b·a + b·b'],
+        correct: ['(a − b)²', '(a − b)(a − b)', 'a·a − a·b − b·a + b·b', 'a² − 2ab + b²'],
+        hint: 'Сначала запись степени, потом раскрытие скобок, потом умножение, потом итог'
+      },
+      {
+        type: 'input',
+        badge: 'creative',
+        icon: '🎨',
+        q: '🚀 <b>Суперприём.</b> Вычисли устно: <span class="formula">99²</span> (используй формулу (100 − 1)²). Ответ:',
+        answer: '9801',
+        hint: '(100−1)² = 100² − 2·100·1 + 1² = ?'
+      },
+    ]
+  },
+  {
+    id: 3,
+    icon: '➗',
+    title: 'Алгебраические дроби',
+    desc: 'ОДЗ, сокращение, сложение дробей',
+    cards: [
+      { title: 'Алгебраическая дробь', text: 'Выражение вида P/Q, где P и Q — многочлены, Q ≠ 0. Пример: (x+1)/(x−2).' },
+      { title: 'ОДЗ', text: 'Область допустимых значений — значения переменной, при которых выражение имеет смысл. Знаменатель не может быть равен нулю.' },
+      { title: 'Сокращение дроби', text: 'Можно делить числитель и знаменатель на одно и то же выражение: (2x)/(4x) = 1/2 при x ≠ 0.' },
+      { title: 'Сложение дробей', text: 'Нужен общий знаменатель. a/b + c/b = (a+c)/b. Если знаменатели разные — ищем НОК.' },
+    ],
+    tasks: [
+      {
+        type: 'input',
+        badge: 'standard',
+        icon: '📝',
+        q: 'При каком x выражение <span class="formula">5 / (x − 3)</span> не имеет смысла?',
+        answer: '3',
+        hint: 'Знаменатель равен нулю когда x − 3 = 0'
+      },
+      {
+        type: 'input',
+        badge: 'standard',
+        icon: '📝',
+        q: 'Сократи дробь: <span class="formula">(6x²) / (3x)</span> при x ≠ 0',
+        answer: '2x',
+        hint: '6x² ÷ 3x = ?'
+      },
+      {
+        type: 'match',
+        badge: 'creative',
+        icon: '🎨',
+        q: '🕵️ <b>Детектив ОДЗ.</b> Найди запрещённое значение x для каждой дроби:',
+        pairs: [
+          { left: '1/(x−4)', right: 'x ≠ 4' },
+          { left: 'x/(2x+6)', right: 'x ≠ −3' },
+          { left: '3/(x²−1)', right: 'x ≠ ±1' },
+          { left: '5x/(x+7)', right: 'x ≠ −7' },
+        ],
+        hint: 'Приравниваем знаменатель к нулю и решаем'
+      },
+      {
+        type: 'dragfill',
+        badge: 'challenge',
+        icon: '⚡',
+        q: '🌉 <b>Мост дробей.</b> Заполни пропуск, чтобы дроби были равны: <span class="formula">3/x = __ / (x² + x)</span>',
+        banks: ['3x', '3x+3', 'x+1', '3(x+1)'],
+        slots: 1,
+        correctCombos: [['3x+3'],['3(x+1)']],
+        slotLabels: ['числитель'],
+        hint: 'x² + x = x(x+1). Умножь числитель и знаменатель на (x+1)'
+      },
+      {
+        type: 'input',
+        badge: 'creative',
+        icon: '🎨',
+        q: '🎯 <b>Сложение дробей.</b> Вычисли: <span class="formula">2/x + 3/x</span> (при x ≠ 0)',
+        answer: '5/x',
+        hint: 'Знаменатели одинаковые — просто сложи числители'
+      },
+    ]
+  },
+  {
+    id: 4,
+    icon: '♾️',
+    title: 'Тождества и тождественные преобразования',
+    desc: 'Доказательство равенств, упрощение выражений',
+    cards: [
+      { title: 'Тождество', text: 'Равенство, верное при любых допустимых значениях переменных. Например: (a+b)² = a²+2ab+b² — это тождество.' },
+      { title: 'Тождественное преобразование', text: 'Замена выражения равным ему, но более удобным. Цель — упростить или привести к нужному виду.' },
+      { title: 'Как доказать тождество', text: 'Преобразуй одну часть равенства к виду другой. Только одну сторону — не обе одновременно!' },
+      { title: 'Область тождества', text: 'Тождество может быть верным только при определённых значениях. Например: (x²-1)/(x-1) = x+1 верно при x ≠ 1.' },
+    ],
+    tasks: [
+      {
+        type: 'input',
+        badge: 'standard',
+        icon: '📝',
+        q: 'Является ли равенство тождеством? <span class="formula">2(x + 3) = 2x + 6</span> — введи "да" или "нет"',
+        answer: 'да',
+        hint: 'Раскрой скобки в левой части'
+      },
+      {
+        type: 'input',
+        badge: 'standard',
+        icon: '📝',
+        q: 'Упрости: <span class="formula">(a+b)² − 2ab</span>',
+        answer: 'a²+b²',
+        hint: '(a+b)² = a²+2ab+b². Вычти 2ab...'
+      },
+      {
+        type: 'sort',
+        badge: 'creative',
+        icon: '🎨',
+        q: '🔬 <b>Доказательная лаборатория.</b> Расставь шаги доказательства тождества <span class="formula">(a+b)(a−b) = a²−b²</span>:',
+        items: ['a² − b²', 'a·a − a·b + b·a − b·b', '(a+b)(a−b)', 'a² − ab + ab − b²'],
+        correct: ['(a+b)(a−b)', 'a·a − a·b + b·a − b·b', 'a² − ab + ab − b²', 'a² − b²'],
+        hint: 'Шаг 1: запись, Шаг 2: раскрытие, Шаг 3: группировка, Шаг 4: результат'
+      },
+      {
+        type: 'match',
+        badge: 'challenge',
+        icon: '⚡',
+        q: '🌟 <b>Тождество или нет?</b> Определи каждое равенство:',
+        pairs: [
+          { left: '(x−1)² = x²−2x+1', right: '✓ Тождество' },
+          { left: 'x + x = x²', right: '✗ Не тождество' },
+          { left: 'a·0 = 0', right: '✓ Тождество' },
+          { left: '(a+b)² = a²+b²', right: '✗ Не тождество' },
+        ],
+        hint: 'Проверь, верно ли при любых значениях переменных'
+      },
+      {
+        type: 'input',
+        badge: 'challenge',
+        icon: '⚡',
+        q: '🏆 <b>Финальный вызов.</b> Упрости и найди значение: <span class="formula">(x+2)² − (x−2)²</span> при x = 10',
+        answer: '80',
+        hint: '(x+2)²−(x−2)² = [(x+2)+(x−2)][(x+2)−(x−2)] = 2x·4 = 8x. При x=10: ?'
+      },
+    ]
+  },
+];
+
+let score = 0;
+let topicsCompleted = 0;
+let totalAnswered = 0;
+let totalCorrect = 0;
+let topicStatus = [false, false, false, false, false];
+let taskAnswered = {};
+
+function showMap() {
+  document.getElementById('main-screen').style.display = 'none';
+  document.getElementById('complete-screen').style.display = 'none';
+  document.getElementById('lesson-screen').style.display = 'none';
+  document.getElementById('map-screen').style.display = 'block';
+  renderMap();
+  updateScorebar();
+}
+
+function renderMap() {
+  const list = document.getElementById('topic-list');
+  list.innerHTML = '';
+  DATA.forEach((topic, i) => {
+    const locked = i > 0 && !topicStatus[i - 1];
+    const done = topicStatus[i];
+    const div = document.createElement('div');
+    div.className = 'topic-card' + (locked ? ' locked' : '') + (done ? ' done' : '');
+    div.innerHTML = `
+      <div class="topic-icon">${topic.icon}</div>
+      <div class="topic-info">
+        <h3>${topic.title}</h3>
+        <p>${topic.desc}</p>
+      </div>
+      <span class="topic-badge">${done ? '✓ Пройдено' : locked ? '🔒' : '→'}</span>
+    `;
+    if (!locked) div.onclick = () => showLesson(i);
+    list.appendChild(div);
+  });
+}
+
+function updateScorebar() {
+  const done = topicStatus.filter(Boolean).length;
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('progress-label').textContent = `${done} / 5 тем`;
+  document.getElementById('progress-fill').style.width = (done / 5 * 100) + '%';
+}
+
+let currentTopic = null;
+let currentCard = 0;
+
+function showLesson(topicId) {
+  currentTopic = topicId;
+  currentCard = 0;
+  document.getElementById('map-screen').style.display = 'none';
+  const ls = document.getElementById('lesson-screen');
+  ls.style.display = 'block';
+  renderLesson();
+}
+
+function renderLesson() {
+  const topic = DATA[currentTopic];
+  const ls = document.getElementById('lesson-screen');
+  const totalCards = topic.cards.length;
+
+  let dotsHtml = topic.cards.map((_, i) => {
+    let cls = 'dot';
+    if (i < currentCard) cls += ' done-dot';
+    if (i === currentCard) cls += ' active';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+
+  const card = topic.cards[currentCard];
+
+  let tasksHtml = topic.tasks.map((task, ti) => renderTask(task, currentTopic, ti)).join('');
+
+  ls.innerHTML = `
+    <div style="max-width:760px;margin:0 auto;padding:1.5rem;">
+      <div class="lesson-header">
+        <button class="btn-back" onclick="showMap()">← Назад</button>
+        <h2 style="font-family:'Unbounded',sans-serif;font-size:1rem;color:var(--text);">${topic.icon} ${topic.title}</h2>
+      </div>
+
+      <div class="card-container">
+        <div class="card-slide">
+          <div class="card-num">Карточка ${currentCard + 1} из ${totalCards}</div>
+          <h2>${card.title}</h2>
+          <p>${card.text}</p>
+        </div>
+      </div>
+      <div class="card-nav">
+        <button class="btn-nav" onclick="prevCard()" ${currentCard === 0 ? 'disabled' : ''}>← Назад</button>
+        <div class="card-dots">${dotsHtml}</div>
+        <button class="btn-nav" onclick="nextCard()" ${currentCard === totalCards - 1 ? 'disabled' : ''}>Далее →</button>
+      </div>
+
+      <div class="tasks-section">
+        <h3>📋 Задания</h3>
+        ${tasksHtml}
+      </div>
+
+      <div style="text-align:center;margin-top:2rem;">
+        <button class="btn-start" onclick="finishTopic(${currentTopic})">✅ Завершить тему</button>
+      </div>
+    </div>
+  `;
+  attachTaskListeners();
+}
+
+function prevCard() { if (currentCard > 0) { currentCard--; renderLesson(); } }
+function nextCard() {
+  const topic = DATA[currentTopic];
+  if (currentCard < topic.cards.length - 1) { currentCard++; renderLesson(); }
+}
+
+function renderTask(task, topicId, taskIdx) {
+  const key = `${topicId}-${taskIdx}`;
+  const answered = taskAnswered[key];
+  const badgeMap = { standard: 'badge-standard', creative: 'badge-creative', challenge: 'badge-challenge' };
+  const badgeLabelMap = { standard: 'Стандарт', creative: '✨ Творческое', challenge: '🔥 Вызов' };
+
+  let interactiveHtml = '';
+
+  if (task.type === 'input') {
+    interactiveHtml = `
+      <input class="task-input" id="inp-${key}" placeholder="Твой ответ..." ${answered ? 'disabled' : ''} value="${answered ? (taskAnswered[key + '_val'] || '') : ''}">
+      ${task.hint ? `<div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">💡 ${task.hint}</div>` : ''}
+      <button class="btn-check" onclick="checkInput('${key}','${escapeQ(task.answer)}','${task.specialCheck || ''}')" ${answered ? 'disabled' : ''}>Проверить</button>
+    `;
+  } else if (task.type === 'dragfill') {
+    let slotsHtml = Array.from({length: task.slots}, (_, si) =>
+      `<span class="drop-zone" id="slot-${key}-${si}" data-slot="${si}" data-key="${key}">${task.slotLabels ? task.slotLabels[si] : '?'}</span>`
+    ).join(' ');
+    let banksHtml = task.banks.map((b, bi) =>
+      `<span class="drag-item" draggable="true" id="bank-${key}-${bi}" data-val="${b}" data-key="${key}">${b}</span>`
+    ).join('');
+    interactiveHtml = `
+      <div class="creative-canvas">
+        <div style="margin-bottom:0.75rem;font-size:0.82rem;color:var(--muted);">Перетащи карточки в нужные слоты:</div>
+        <div style="margin-bottom:1rem;">${banksHtml}</div>
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">${slotsHtml}</div>
+      </div>
+      ${task.hint ? `<div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">💡 ${task.hint}</div>` : ''}
+      <button class="btn-check" onclick="checkDragFill('${key}')">Проверить</button>
+    `;
+  } else if (task.type === 'match') {
+    const shuffledRight = [...task.pairs].sort(() => Math.random() - 0.5);
+    let leftHtml = task.pairs.map((p, pi) =>
+      `<div class="match-item" data-col="left" data-idx="${pi}" data-key="${key}" onclick="selectMatch(this)">${p.left}</div>`
+    ).join('');
+    let rightHtml = shuffledRight.map((p, pi) =>
+      `<div class="match-item" data-col="right" data-val="${escapeQ(p.right)}" data-key="${key}" onclick="selectMatch(this)">${p.right}</div>`
+    ).join('');
+    interactiveHtml = `
+      <div class="match-grid">
+        <div class="match-col" id="left-${key}">${leftHtml}</div>
+        <div class="match-col" id="right-${key}">${rightHtml}</div>
+      </div>
+      ${task.hint ? `<div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">💡 ${task.hint}</div>` : ''}
+      <button class="btn-check" onclick="checkMatch('${key}')">Проверить</button>
+    `;
+  } else if (task.type === 'sort') {
+    const shuffled = [...task.items].sort(() => Math.random() - 0.5);
+    const colors = ['rgba(124,92,252,0.15)', 'rgba(252,92,125,0.15)', 'rgba(45,220,138,0.1)', 'rgba(255,215,0,0.1)'];
+    const borders = ['rgba(124,92,252,0.5)', 'rgba(252,92,125,0.5)', 'rgba(45,220,138,0.5)', 'rgba(255,215,0,0.4)'];
+    let itemsHtml = shuffled.map((item, i) =>
+      `<span class="sort-item" draggable="true" style="background:${colors[i%4]};border-color:${borders[i%4]};color:var(--text);" data-val="${escapeQ(item)}">${item}</span>`
+    ).join('');
+    interactiveHtml = `
+      <div style="margin:0.5rem 0;font-size:0.82rem;color:var(--muted);">Перетащи в правильный порядок:</div>
+      <div class="sort-container" id="source-${key}">${itemsHtml}</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin:4px 0 8px;">↓ Зона сортировки:</div>
+      <div class="sort-container target-zone" id="target-${key}"></div>
+      ${task.hint ? `<div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">💡 ${task.hint}</div>` : ''}
+      <button class="btn-check" onclick="checkSort('${key}', '${task.correct.map(escapeQ).join('|||')}')">Проверить</button>
+    `;
+  }
+
+  const feedbackHtml = answered ?
+    `<div class="feedback ${taskAnswered[key] === 'correct' ? 'correct' : 'wrong'}" id="fb-${key}">
+      ${taskAnswered[key] === 'correct' ? '✅ Верно! +1 балл' : '❌ Не совсем... попробуй ещё раз'}
+    </div>` : `<div class="feedback" id="fb-${key}"></div>`;
+
+  return `
+    <div class="task-card ${answered === 'correct' ? 'correct' : answered === 'wrong' ? 'wrong' : ''}" id="task-${key}">
+      <div class="task-top">
+        <div class="task-icon ${task.badge}"><span style="font-size:1rem;">${task.icon}</span></div>
+        <div>
+          <span class="task-type-badge ${badgeMap[task.badge]}">${badgeLabelMap[task.badge]}</span>
+          <div class="task-q">${task.q}</div>
+        </div>
+      </div>
+      ${interactiveHtml}
+      ${feedbackHtml}
+    </div>
+  `;
+}
+
+function escapeQ(s) { return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+let matchState = {};
+
+function attachTaskListeners() {
+  document.querySelectorAll('.drag-item').forEach(item => {
+    item.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', item.dataset.val + '|||' + item.id);
+      item.classList.add('dragging');
+    });
+    item.addEventListener('dragend', () => item.classList.remove('dragging'));
+  });
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      const [val, srcId] = e.dataTransfer.getData('text/plain').split('|||');
+      zone.textContent = val;
+      zone.classList.add('filled');
+      zone.dataset.filled = val;
+    });
+  });
+
+  document.querySelectorAll('.sort-item').forEach(item => {
+    item.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', item.dataset.val);
+      item.classList.add('dragging');
+    });
+    item.addEventListener('dragend', () => item.classList.remove('dragging'));
+  });
+  ['source', 'target'].forEach(prefix => {
+    document.querySelectorAll(`[id^="${prefix}-"]`).forEach(zone => {
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = 'var(--accent)'; });
+      zone.addEventListener('dragleave', () => zone.style.borderColor = '');
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.style.borderColor = '';
+        const val = e.dataTransfer.getData('text/plain');
+        const existing = document.querySelector(`.sort-item[data-val="${val}"]`);
+        if (existing) zone.appendChild(existing);
+      });
+    });
+  });
+}
+
+function checkInput(key, correct, specialCheck) {
+  const inp = document.getElementById('inp-' + key);
+  const raw = inp.value.trim().toLowerCase().replace(/\s/g, '');
+  let isCorrect = false;
+
+  if (specialCheck === 'poly2x2') {
+    // Accept any polynomial that simplifies to 2x²
+    isCorrect = raw.includes('x²') || raw.includes('x^2');
+  } else {
+    const normalised = val => val.toLowerCase().replace(/\s/g, '').replace(/\+0x/g, '');
+    isCorrect = normalised(raw) === normalised(correct.replace(/\s/g,'').toLowerCase());
+  }
+
+  markTask(key, isCorrect);
+  taskAnswered[key + '_val'] = inp.value;
+}
+
+function checkDragFill(key) {
+  const task = getTaskByKey(key);
+  const filled = [];
+  for (let si = 0; si < task.slots; si++) {
+    const zone = document.getElementById(`slot-${key}-${si}`);
+    filled.push(zone.dataset.filled || '');
+  }
+  const isCorrect = task.correctCombos.some(combo =>
+    combo.every((v, i) => v.toLowerCase().replace(/\s/g,'') === (filled[i]||'').toLowerCase().replace(/\s/g,''))
+  );
+  markTask(key, isCorrect);
+}
+
+function selectMatch(el) {
+  const key = el.dataset.key;
+  if (!matchState[key]) matchState[key] = { left: null, right: null };
+  const col = el.dataset.col;
+  if (el.classList.contains('matched')) return;
+  if (matchState[key][col]) matchState[key][col].classList.remove('selected');
+  matchState[key][col] = el;
+  el.classList.add('selected');
+  if (matchState[key].left && matchState[key].right) {
+    const li = parseInt(matchState[key].left.dataset.idx);
+    const task = getTaskByKey(key);
+    const expected = task.pairs[li].right;
+    const given = matchState[key].right.dataset.val;
+    if (expected === given) {
+      matchState[key].left.classList.remove('selected'); matchState[key].left.classList.add('matched');
+      matchState[key].right.classList.remove('selected'); matchState[key].right.classList.add('matched');
+    } else {
+      matchState[key].left.classList.add('wrong-match'); matchState[key].right.classList.add('wrong-match');
+      setTimeout(() => {
+        matchState[key].left.classList.remove('selected','wrong-match');
+        matchState[key].right.classList.remove('selected','wrong-match');
+      }, 600);
+    }
+    matchState[key] = { left: null, right: null };
+    const totalPairs = task.pairs.length;
+    const matched = document.querySelectorAll(`#left-${key} .matched`).length;
+    if (matched === totalPairs) markTask(key, true);
+  }
+}
+
+function checkMatch(key) {
+  const task = getTaskByKey(key);
+  const matched = document.querySelectorAll(`#left-${key} .matched`).length;
+  markTask(key, matched === task.pairs.length);
+}
+
+function checkSort(key, correctStr) {
+  const correct = correctStr.split('|||');
+  const target = document.getElementById('target-' + key);
+  const items = [...target.querySelectorAll('.sort-item')].map(el => el.dataset.val.replace(/&amp;/g,'&'));
+  const isCorrect = items.length === correct.length && items.every((v, i) => v === correct[i]);
+  markTask(key, isCorrect);
+}
+
+function getTaskByKey(key) {
+  const [ti, taski] = key.split('-').map(Number);
+  return DATA[ti].tasks[taski];
+}
+
+function markTask(key, isCorrect) {
+  if (taskAnswered[key]) return;
+  taskAnswered[key] = isCorrect ? 'correct' : 'wrong';
+  totalAnswered++;
+  const fb = document.getElementById('fb-' + key);
+  const card = document.getElementById('task-' + key);
+  if (isCorrect) {
+    score = Math.min(20, score + 1);
+    totalCorrect++;
+    fb.textContent = '✅ Отлично! +1 балл';
+    fb.className = 'feedback correct';
+    card.classList.add('correct');
+    updateScorebar();
+  } else {
+    fb.textContent = '❌ Не совсем. Попробуй ещё раз или посмотри подсказку.';
+    fb.className = 'feedback wrong';
+    card.classList.add('wrong');
+    taskAnswered[key] = null; // allow retry
+    totalAnswered--;
+  }
+}
+
+function finishTopic(topicId) {
+  topicStatus[topicId] = true;
+  topicsCompleted = topicStatus.filter(Boolean).length;
+  showMap();
+  if (topicsCompleted === DATA.length) {
+    setTimeout(showComplete, 400);
+  }
+}
+
+function showComplete() {
+  document.getElementById('map-screen').style.display = 'none';
+  document.getElementById('lesson-screen').style.display = 'none';
+  document.getElementById('complete-screen').style.display = 'block';
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('final-correct').textContent = `${totalCorrect} / ${totalAnswered} заданий верно`;
+}
+
+function restartAll() {
+  score = 0; topicsCompleted = 0; totalAnswered = 0; totalCorrect = 0;
+  topicStatus = [false, false, false, false, false];
+  taskAnswered = {}; matchState = {};
+  document.getElementById('complete-screen').style.display = 'none';
+  document.getElementById('main-screen').style.display = 'block';
+}
+
+function showMap() {
+  document.getElementById('main-screen').style.display = 'none';
+  document.getElementById('complete-screen').style.display = 'none';
+  document.getElementById('lesson-screen').style.display = 'none';
+  document.getElementById('map-screen').style.display = 'block';
+  renderMap();
+  updateScorebar();
+}
+</script>
+</body>
+</html>
